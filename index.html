@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>地下水採樣助手 V4.3</title>
+<title>地下水採樣助手 V4.4</title>
 <meta name="theme-color" content="#0f172a">
 <!-- build: groundwater-sampling-v3.4-stable-minimal-fix -->
 <style>
@@ -27,7 +27,7 @@ label{display:block;font-size:15px;font-weight:900;color:#cbd5e1;margin-bottom:5
 </head>
 <body>
 <main class="app">
-<div class="header"><h1>地下水採樣助手 V4.3</h1><div class="badge">自動儲存版 V4.3</div></div>
+<div class="header"><h1>地下水採樣助手 V4.4</h1><div class="badge">自動儲存版 V4.4</div></div>
 <nav class="tabs"><button data-tab="calc">採樣計算</button><button data-tab="quality">水質判定</button><button data-tab="bottle">裝瓶順序</button></nav><p id="saved" role="status"></p><div id="calc"><section class="panel"><h2>基本資料</h2><div class="inputGrid">
 <div><label>井管內徑</label><div class="diaRow"><button class="diaBtn active" id="dia2" type="button">2 吋</button><button class="diaBtn" id="dia4" type="button">4 吋</button></div></div>
 <div><label for="waterLevel">水位面至井口深度 m</label><input id="waterLevel" type="number" inputmode="decimal" step="0.001" placeholder="12.000"><small style="color:#fde68a">※ 微洗井：開始洗井前水位量測差異應≦3 cm。</small></div>
@@ -80,7 +80,8 @@ $("dia2").onclick=()=>{dia=2;$("dia2").classList.add("active");$("dia4").classLi
 const key='groundwater-v4-draft';let count=3,tab='calc';const fields=[['pH值','',.1],['溫度','℃',.2],['導電度','μmho/cm',3],['溶氧','mg/L',.3],['氧化還原電位','mV',10],['濁度','NTU',10]];const bottles=[['VOC','揮發性有機化合物；避免曝氣及氣泡。','voc'],['TOX（總有機鹵素）','與 VOC 同組。','tox'],['TPH-G（汽油類）','避免曝氣及氣泡。','tphg'],['TOC（總有機碳）','避免曝氣，封瓶後確認無氣泡；僅測非揮發性有機碳時依非揮發性方式採樣。','toc'],['溶解性氣體','避免氣體逸散；流率依適用方法。','gas'],['SVOC','半揮發性有機化合物。','svoc'],['TPH-D（柴油類）','依檢測方法保存。','tphd'],['總酚','依檢測方法保存。','phenol'],['氰化物','依檢測方法保存。','cyanide'],['重金屬','溶解性金屬須現場以 0.4～0.45 μm 濾膜過濾。','metals'],['其他','陽離子、陰離子等。','other']];
 function values(){return Object.fromEntries([...document.querySelectorAll('input,select')].map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]));}
 function restoreValues(v){Object.entries(v||{}).forEach(([id,val])=>{let e=$(id);if(e){if(e.type==='checkbox')e.checked=!!val;else e.value=val;}})}
-function renderRows(){let old=values();$('qualityRows').innerHTML=fields.map((f,i)=>`<div class="qitem"><label>${f[0]} ${f[1]}</label><div class="qrow">${Array.from({length:count},(_,j)=>`<div><label for="q${i}_${j}">${$('method').value==='volume'&&j<3?['2倍','2.5倍','3倍'][j]:'第'+(j+1)+'筆'}</label><input id="q${i}_${j}" type="number" step="any" inputmode="decimal"></div>`).join('')}</div><p id="qr${i}">等待輸入</p></div>`).join('');restoreValues(old);}
+const limits=["±0.1","±0.2℃","±3%","±10% 或 ±0.3 mg/L","±10 mV","±10%；5～20 NTU：±2 NTU；三筆皆低於 5 NTU 視為穩定"];
+function renderRows(){let old=values();$('qualityRows').innerHTML=fields.map((f,i)=>`<div class="qitem"><label>${f[0]} ${f[1]}</label><div style="color:#fbbf24;font-size:0.9rem;margin:4px 0 10px">穩定標準：${limits[i]} <span style="color:#cbd5e1">${($('method').value==='volume'&&![0,2].includes(i))?'（體積置換法參考）':''}</span></div><div class="qrow">${Array.from({length:count},(_,j)=>`<div><label for="q${i}_${j}">${$('method').value==='volume'&&j<3?['2倍','2.5倍','3倍'][j]:'第'+(j+1)+'筆'}</label><input id="q${i}_${j}" type="number" step="any" inputmode="decimal"></div>`).join('')}</div><p id="qr${i}">等待輸入</p></div>`).join('');restoreValues(old);}
 $('bottleRows').innerHTML=bottles.map((b,i)=>`${i===0?'<div class="stage stage1">第一階段｜公司參考 0.1 L/min 以下<br><small>洗井約 30 分鐘；裝瓶約 10 分鐘。40 mL 瓶約 30 秒／瓶（依容器需求）。</small></div>':b[2]==='svoc'?'<div class="stage stage2">第二階段｜公司參考 0.5 L/min 以下<br><small>切換流率後：水平衡約 5 分鐘、洗井約 5 分鐘、裝瓶約 30 分鐘。</small></div>':''}<div class="bitem"><label class="check"><input id="b41_${b[2]}" type="checkbox">${i+1}. ${b[0]}</label><small>${b[1]}</small></div>`).join('');
 function quality(){
  const micro=$('method').value==='micro', required=micro?($('voc').checked?[0,1,2,3,4,5]:[0,1,2,5]):[0,2];
