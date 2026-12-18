@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>地下水採樣助手 V4.4</title>
+<title>地下水採樣助手 V4.5</title>
 <meta name="theme-color" content="#0f172a">
-<!-- build: groundwater-sampling-v3.4-stable-minimal-fix -->
+<!-- build: groundwater-sampling-v4.5-adjacent -->
 <style>
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",Arial,sans-serif;background:#0f172a;color:#f8fafc;min-height:100vh;padding:10px}
@@ -27,7 +27,7 @@ label{display:block;font-size:15px;font-weight:900;color:#cbd5e1;margin-bottom:5
 </head>
 <body>
 <main class="app">
-<div class="header"><h1>地下水採樣助手 V4.4</h1><div class="badge">自動儲存版 V4.4</div></div>
+<div class="header"><h1>地下水採樣助手 V4.5</h1><div class="badge">自動儲存版 V4.5</div></div>
 <nav class="tabs"><button data-tab="calc">採樣計算</button><button data-tab="quality">水質判定</button><button data-tab="bottle">裝瓶順序</button></nav><p id="saved" role="status"></p><div id="calc"><section class="panel"><h2>基本資料</h2><div class="inputGrid">
 <div><label>井管內徑</label><div class="diaRow"><button class="diaBtn active" id="dia2" type="button">2 吋</button><button class="diaBtn" id="dia4" type="button">4 吋</button></div></div>
 <div><label for="waterLevel">水位面至井口深度 m</label><input id="waterLevel" type="number" inputmode="decimal" step="0.001" placeholder="12.000"><small style="color:#fde68a">※ 微洗井：開始洗井前水位量測差異應≦3 cm。</small></div>
@@ -47,7 +47,7 @@ label{display:block;font-size:15px;font-weight:900;color:#cbd5e1;margin-bottom:5
 </div><h2 style="margin-top:14px">貝勒管洗井體積</h2><div class="purge"><div class="card"><div class="k">井水體積</div><div class="v" id="pv1">— <span class="u">L</span></div></div><div class="card"><div class="k">第一次洗井（2 倍）</div><div class="v v2" id="pv2">— <span class="u">L</span></div></div><div class="card"><div class="k">第二次洗井（0.5 倍）</div><div class="v v05" id="pv05a">— <span class="u">L</span></div></div><div class="card"><div class="k">第三次洗井（0.5 倍）</div><div class="v v05" id="pv05b">— <span class="u">L</span></div></div><div class="card total"><div class="k">預估汲出水總體積（三次加總）</div><div class="v v3" id="pv3">— <span class="u">L</span></div></div></div><div class="warn" id="warn"></div></section>
 </section>
 <section class="panel"><h2>摘要</h2><div class="summary" id="summary">輸入資料後，自動產生地下水採樣摘要。</div></section>
-</div><section id="quality" class="panel" hidden><h2>水質穩定度判定</h2><label for="method">汲水方法</label><select id="method"><option value="volume">體積置換法</option><option value="micro">微洗井</option></select><label class="check"><input type="checkbox" id="voc"> 採集 VOC（微洗井需確認溶氧及氧化還原電位）</label><p id="qualitySummary" role="status"></p><div id="qualityRows"></div><button id="addRow">新增量測一筆</button><p class="note">依 NIEA W103.56B 與 LS-03 8.4.7 顯示穩定門檻。公告未明訂百分比計算分母；以下採最大差值／最小值 × 100% 作保守輔助試算，非官方公式。微洗井至少五筆，並另確認水位洩降等條件；本頁不是完整採樣合規判定。</p></section><section id="bottle" class="panel" hidden><h2>樣品裝瓶順序</h2><p>依 LS-03 8.5.6 正式順序及公司手寫細項整理；未採項目可略過。以下流率及時間為公司操作參考，非全部為 NIEA 強制規定。</p><div id="bottleRows"></div><p class="note">TOC：避免曝氣及封瓶後殘留氣泡；容器與保存依適用方法確認。若 TOC 僅檢測非揮發性有機碳，依非揮發性有機化合物方式採樣。採樣應於洗井完成後兩小時內進行；水流元須拆離或繞流。</p><a href="https://www.nera.gov.tw/upload/old/021aea01-b22e-4db6-b84c-13f914ac84d7/W103.56B.pdf" style="color:#7dd3fc">NIEA 方法原文</a></section></main>
+</div><section id="quality" class="panel" hidden><h2>水質穩定度判定</h2><label for="method">汲水方法</label><select id="method"><option value="volume">體積置換法</option><option value="micro">微洗井</option></select><label class="check"><input type="checkbox" id="voc"> 採集 VOC（微洗井需確認溶氧及氧化還原電位）</label><p id="qualitySummary" role="status"></p><div id="qualityRows"></div><button id="addRow">新增量測一筆</button><p class="note">依 NIEA W103.56B 與 LS-03 8.4.7 顯示穩定門檻。公告未明訂百分比計算分母；本工具採相鄰前次基準法：|本次－前次|／|前次| × 100%，非公告指定公式。平均值為最近同組連續三筆穩定值的算術平均，供紀錄參考。濁度跨區間時採百分比規則（工具約定）。微洗井至少五筆，並另確認水位洩降等條件；本頁不是完整採樣合規判定。</p></section><section id="bottle" class="panel" hidden><h2>樣品裝瓶順序</h2><p>依 LS-03 8.5.6 正式順序及公司手寫細項整理；未採項目可略過。以下流率及時間為公司操作參考，非全部為 NIEA 強制規定。</p><div id="bottleRows"></div><p class="note">TOC：避免曝氣及封瓶後殘留氣泡；容器與保存依適用方法確認。若 TOC 僅檢測非揮發性有機碳，依非揮發性有機化合物方式採樣。採樣應於洗井完成後兩小時內進行；水流元須拆離或繞流。</p><a href="https://www.nera.gov.tw/upload/old/021aea01-b22e-4db6-b84c-13f914ac84d7/W103.56B.pdf" style="color:#7dd3fc">NIEA 方法原文</a></section></main>
 <script>
 const $=id=>document.getElementById(id);let dia=2;const rate={2:2,4:8.1};
 function n(id){return parseFloat($(id).value)}function ok(x){return Number.isFinite(x)&&x>=0}function f3(x){return Number.isFinite(x)?(Math.round(x*1000)/1000).toFixed(3):"—"}function fVol(x){if(!Number.isFinite(x))return"—";return(Math.round(x*10000)/10000).toFixed(4).replace(/\.0+$/,"").replace(/(\.\d*?)0+$/,"$1")}function fCeil(x){return Number.isFinite(x)?String(Math.ceil(x)):"—"}function setVal(id,val,unit,fmt=f3){$(id).innerHTML=(Number.isFinite(val)?fmt(val):"—")+` <span class="u">${unit}</span>`}function rawPct(depth,total){if(!Number.isFinite(depth)||!Number.isFinite(total)||total<=0)return null;return Math.max(4,Math.min(96,(depth/total)*100))}
@@ -66,7 +66,7 @@ function getSamplingDepth(wd,wl,pwl,st,sb){
     // NIEA：水位進入井篩時，採「水位至井篩下緣」之中點。
     return{depth:(level+sb)/2,rule:prefix+"進入井篩，採篩內水柱中點：("+f3(level)+" + "+f3(sb)+") ÷ 2"};
   }
-  return{depth:level+(wd-level)/2,rule:prefix+"低於井篩下緣，暫採水位與井底中點"};
+  return{depth:NaN,rule:prefix+"已達或低於井篩下緣，無有效篩內水柱，須確認現場狀況"};
 }
 function calc(){const wd=n("wellDepth"),wl=n("waterLevel"),pwl=n("postWaterLevel"),st=n("screenTop"),sb=n("screenBottom");const validDepth=ok(wd)&&wd>0;const currentWater=ok(pwl)?pwl:wl;const wc=(validDepth&&ok(wl))?wd-wl:NaN;const sl=(ok(st)&&ok(sb))?sb-st:NaN;const sampling=getSamplingDepth(wd,wl,pwl,st,sb);const sm=sampling.depth,sampleRule=sampling.rule;
 const vol=(Number.isFinite(wc)&&wc>0)?wc*rate[dia]:NaN,drawdown=(ok(wl)&&ok(pwl))?pwl-wl:NaN,drawVol=Number.isFinite(drawdown)?Math.max(0,drawdown)*rate[dia]:NaN,maxDraw=(Number.isFinite(sl)&&sl>=0)?sl/8:NaN,drawOk=Number.isFinite(drawdown)&&Number.isFinite(maxDraw)?drawdown<=maxDraw:null;
@@ -81,16 +81,25 @@ const key='groundwater-v4-draft';let count=3,tab='calc';const fields=[['pH值','
 function values(){return Object.fromEntries([...document.querySelectorAll('input,select')].map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]));}
 function restoreValues(v){Object.entries(v||{}).forEach(([id,val])=>{let e=$(id);if(e){if(e.type==='checkbox')e.checked=!!val;else e.value=val;}})}
 const limits=["±0.1","±0.2℃","±3%","±10% 或 ±0.3 mg/L","±10 mV","±10%；5～20 NTU：±2 NTU；三筆皆低於 5 NTU 視為穩定"];
-function renderRows(){let old=values();$('qualityRows').innerHTML=fields.map((f,i)=>`<div class="qitem"><label>${f[0]} ${f[1]}</label><div style="color:#fbbf24;font-size:0.9rem;margin:4px 0 10px">穩定標準：${limits[i]} <span style="color:#cbd5e1">${($('method').value==='volume'&&![0,2].includes(i))?'（體積置換法參考）':''}</span></div><div class="qrow">${Array.from({length:count},(_,j)=>`<div><label for="q${i}_${j}">${$('method').value==='volume'&&j<3?['2倍','2.5倍','3倍'][j]:'第'+(j+1)+'筆'}</label><input id="q${i}_${j}" type="number" step="any" inputmode="decimal"></div>`).join('')}</div><p id="qr${i}">等待輸入</p></div>`).join('');restoreValues(old);}
+function renderRows(){let old=values();$('qualityRows').innerHTML=fields.map((f,i)=>`<div class="qitem"><label>${f[0]} ${f[1]}</label><div style="color:#fbbf24;font-size:0.9rem;margin:4px 0 10px">穩定標準：${limits[i]} <span style="color:#cbd5e1">${($('method').value==='volume'&&![0,2].includes(i))?'（體積置換法參考）':''}</span></div><div class="qrow">${Array.from({length:count},(_,j)=>`<div><label for="q${i}_${j}">${$('method').value==='volume'?(2+j*.5)+'倍':'第'+(j+1)+'筆'}</label><input id="q${i}_${j}" type="number" step="any" inputmode="decimal"></div>`).join('')}</div><p id="qr${i}">等待輸入</p></div>`).join('');restoreValues(old);}
 $('bottleRows').innerHTML=bottles.map((b,i)=>`${i===0?'<div class="stage stage1">第一階段｜公司參考 0.1 L/min 以下<br><small>洗井約 30 分鐘；裝瓶約 10 分鐘。40 mL 瓶約 30 秒／瓶（依容器需求）。</small></div>':b[2]==='svoc'?'<div class="stage stage2">第二階段｜公司參考 0.5 L/min 以下<br><small>切換流率後：水平衡約 5 分鐘、洗井約 5 分鐘、裝瓶約 30 分鐘。</small></div>':''}<div class="bitem"><label class="check"><input id="b41_${b[2]}" type="checkbox">${i+1}. ${b[0]}</label><small>${b[1]}</small></div>`).join('');
 function quality(){
  const micro=$('method').value==='micro', required=micro?($('voc').checked?[0,1,2,3,4,5]:[0,1,2,5]):[0,2];
  const rows=fields.map((f,i)=>Array.from({length:count},(_,j)=>$('q'+i+'_'+j).value));
  const valid=(x,i)=>x!==''&&Number.isFinite(Number(x))&&(![2,3,5].includes(i)||Number(x)>=0)&&(i!==0||(Number(x)>=0&&Number(x)<=14));
  const latest=arr=>arr.reduce((n,x,j)=>x!==''?j:n,-1);
- function check(i,end){const raw=rows[i].slice(Math.max(0,end-2),end+1);if(raw.length!==3||!raw.every(x=>valid(x,i)))return null;const v=raw.map(Number),lo=Math.min(...v),hi=Math.max(...v),d=hi-lo,p=lo>0?d/lo*100:d===0?0:Infinity,e=1e-8;const pass=i===2?p<=3+e:i===3?d<=.3+e||p<=10+e:i===5?hi<5||(lo>=5&&hi<=20?d<=2+e:p<=10+e):d<=fields[i][2]+e;return {pass,d,p};}
- fields.forEach((f,i)=>{const el=$('qr'+i),r=check(i,latest(rows[i])),ref=required.includes(i)?'':'（參考）',pct=[2,3,5].includes(i);el.className=r?(r.pass?'good':'bad'):' ';el.textContent=!r?'等待有效連續三筆'+ref:(r.pass?'✓ 合格':'✕ 不合格')+(pct?'（輔助試算）':'')+'｜最大差值 '+Number(r.d.toFixed(4))+(pct?'｜偏差 '+(Number.isFinite(r.p)?r.p.toFixed(2)+'%':'無法計算'):'')+ref;});
- const end=Math.max(...required.map(i=>latest(rows[i]))),states=required.map(i=>check(i,end));const complete=Array.from({length:count},(_,j)=>required.every(i=>valid(rows[i][j],i))).filter(Boolean).length;const summary=$('qualitySummary');summary.className=states.some(r=>r&&!r.pass)?'bad':states.every(r=>r&&r.pass)&&(!micro||complete>=5)?'good':'';summary.textContent=states.some(r=>r&&!r.pass)?'✕ 整體試算未穩定':states.some(r=>!r)?'等待同一組連續三筆完整量測':micro&&complete<5?'最近三筆試算穩定，尚未滿五筆':'✓ 整體試算穩定（百分比公式待確認，非合規判定）';
+ function check(i,end){
+ const raw=rows[i].slice(Math.max(0,end-2),end+1);if(raw.length!==3||!raw.every(x=>valid(x,i)))return null;
+ const v=raw.map(Number),low=v.every(x=>x<5),e=1e-8;
+ const pairs=v.slice(1).map((x,j)=>{const prev=v[j],d=Math.abs(x-prev),p=prev!==0?d/Math.abs(prev)*100:d===0?0:Infinity;
+ const pass=i===2?p<=3+e:i===3?d<=.3+e||p<=10+e:i===5?low||(prev>=5&&prev<=20&&x>=5&&x<=20?d<=2+e:p<=10+e):d<=fields[i][2]+e;return {d,p,pass};});
+ return {pass:pairs.every(x=>x.pass),pairs,avg:v.reduce((a,b)=>a+b,0)/3};}
+ const end=Math.max(...required.map(i=>latest(rows[i]))),states=required.map(i=>check(i,end));
+ const complete=Array.from({length:count},(_,j)=>required.every(i=>valid(rows[i][j],i))).filter(Boolean).length;
+ const stable=states.every(r=>r&&r.pass)&&(!micro||complete>=5);
+ fields.forEach((f,i)=>{const el=$('qr'+i),r=check(i,end),ref=required.includes(i)?'':'（參考）',pct=[2,3,5].includes(i);el.className=r?(r.pass?'good':'bad'):'';
+ el.textContent=!r?'等待同組有效連續三筆'+ref:(r.pass?'✓ 合格':'✕ 不合格')+ref+'｜'+r.pairs.map((p,j)=>`第${end-1+j}→${end+j}筆：差值 ${Number(p.d.toFixed(4))}${pct?'／'+(Number.isFinite(p.p)?p.p.toFixed(2)+'%':'無法計算'):''} ${p.pass?'✓':'✕'}`).join('｜')+(r.pass?'｜三筆平均 '+r.avg.toFixed([2,1,2,2,1,2][i])+' '+f[1]+(stable?'':'（暫列）'):'');});
+ const summary=$('qualitySummary');summary.className=states.some(r=>r&&!r.pass)?'bad':stable?'good':'';summary.textContent=states.some(r=>r&&!r.pass)?'✕ 整體試算未穩定':states.some(r=>!r)?'等待同一組連續三筆完整量測':micro&&complete<5?'最近三筆試算穩定，尚未滿五筆':'✓ 整體試算穩定（相鄰前次基準法，非完整合規判定）';
 }
 function save(){try{let time=new Date().toLocaleString('zh-TW');localStorage.setItem(key,JSON.stringify({v:values(),dia,count,tab,time}));$('saved').textContent='已儲存 '+time;}catch(e){$('saved').textContent='儲存失敗，請勿關閉網頁';}}
 function switchTab(t){tab=t;['calc','quality','bottle'].forEach(x=>$(x).hidden=x!==t);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if(t==='calc')calc();}
