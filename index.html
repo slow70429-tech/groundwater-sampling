@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>地下水採樣助手 V5.1</title>
+<title>地下水採樣助手 V5.1.1</title>
 <meta name="theme-color" content="#0f172a">
 <!-- build: groundwater-sampling-v4.7-full -->
 <style>
@@ -39,11 +39,13 @@ html[data-theme="light"] .wellLine{background:#e2e8f0}html[data-theme="light"] .
 html[data-theme="light"] .badge{background:#dcfce7;color:#166534}html[data-theme="light"] .stage1{background:#e0f2fe;color:#075985}html[data-theme="light"] .stage2{background:#fef3c7;color:#78350f}
 html[data-theme="light"] [style*="color:#fde68a"],html[data-theme="light"] [style*="color:#fbbf24"]{color:#92400e!important}
 html[data-theme="light"] [style*="color:#7dd3fc"]{color:#075985!important}html[data-theme="light"] [style*="color:#cbd5e1"]{color:#334155!important}
-.trend{margin:12px 0;padding:12px;border:1px solid #64748b;border-radius:12px}.trend svg{width:100%;height:auto;display:block}.trend select{max-width:100%}summary{cursor:pointer;font-weight:700;padding:10px 0} details[open]>summary{margin-bottom:10px}[hidden]{display:none!important}</style>
+.trend{margin:12px 0;padding:12px;border:1px solid #64748b;border-radius:12px}.trend svg{width:100%;height:auto;display:block}.trend select{max-width:100%}summary{cursor:pointer;font-weight:700;padding:10px 0} details[open]>summary{margin-bottom:10px}[hidden]{display:none!important}
+.wellWrap{height:auto!important;min-height:0;overflow:hidden}.wellWrap> :not(#wellSvg){display:none!important}#wellSvg{display:block;width:100%;height:auto;color:#e2e8f0}html[data-theme="light"] #wellSvg{color:#0f172a}.mainGrid>section{min-width:0}@media(max-width:820px){.mainGrid{grid-template-columns:1fr}.wellWrap{max-width:520px;margin:auto}.cards,.purge{grid-template-columns:repeat(2,minmax(0,1fr))}.purge .total{grid-column:1/-1}}
+</style>
 </head>
 <body>
 <main class="app">
-<div class="header"><h1>地下水採樣助手 V5.1</h1><div class="badge">自動儲存版 V5.1</div><button id="themeToggle" type="button" aria-pressed="false">☀ 淺色模式</button></div>
+<div class="header"><h1>地下水採樣助手 V5.1.1</h1><div class="badge">自動儲存版 V5.1.1</div><button id="themeToggle" type="button" aria-pressed="false">☀ 淺色模式</button></div>
 <nav class="tabs"><button data-tab="calc">採樣計算</button><button data-tab="quality">水質判定</button><button data-tab="bottle">裝瓶順序</button><button data-tab="recovery">低滲透井</button></nav><div style="display:flex;align-items:center;gap:8px;margin:8px 0"><p id="saved" role="status" style="flex:1;margin:0"></p><button id="clearAll" type="button" style="width:auto;padding:0 14px;background:#991b1b;font-size:15px;height:38px;flex-shrink:0">清除全部／新採樣</button></div><div id="calc"><section class="panel"><h2>基本資料</h2><label for="calcMethod">洗井方式</label><select id="calcMethod"><option value="volume">體積置換法／貝勒管</option><option value="micro">微洗井 Pump</option></select><div class="inputGrid">
 <div><label>井管內徑</label><div class="diaRow"><button class="diaBtn active" id="dia2" type="button">2 吋</button><button class="diaBtn" id="dia4" type="button">4 吋</button></div></div>
 <div><label for="waterLevel">水位面至井口深度 m</label><input id="waterLevel" type="number" inputmode="decimal" step="0.001" placeholder="12.000"><small style="color:#fde68a">※ 微洗井：開始洗井前水位量測差異應≦3 cm。</small></div>
@@ -54,7 +56,7 @@ html[data-theme="light"] [style*="color:#7dd3fc"]{color:#075985!important}html[d
 <div class="clearWrap"><label>&nbsp;</label><button id="clearBtn" type="button">清除</button></div>
 </div></section>
 <section class="mainGrid">
-<section class="panel"><div class="wellBox"><div class="wellTitle">直式井身圖</div><div class="wellWrap">
+<section class="panel"><div class="wellBox"><div class="wellTitle">直式井身圖</div><div class="wellWrap"><svg id="wellSvg" viewBox="0 0 340 420" role="img" aria-label="井身深度示意圖"></svg>
 <div class="wellLine"></div><div class="water" id="waterArea"></div><div class="screen" id="screenArea"></div><div class="preWaterLine" id="preWaterLine"></div><div class="postWaterLine" id="postWaterLine"></div><div class="sampleLine" id="sampleLine"></div>
 <div class="marker topLbl">井口 0.000 m</div><div class="marker preLbl" id="preWaterMark">洗井前水位 —</div><div class="marker postLbl" id="postWaterMark">洗井後水位 —</div><div class="marker screenLbl" id="screenTopMark">井篩上緣 —</div><div class="marker sampleLbl" id="sampleMark">採樣深度 —</div><div class="marker screenLbl" id="screenBottomMark">井篩下緣 —</div><div class="marker bottomLbl" id="bottomMark">井底 —</div>
 </div></div></section>
@@ -84,12 +86,23 @@ function getSamplingDepth(wd,wl,pwl,st,sb){
   }
   return{depth:NaN,rule:prefix+"已達或低於井篩下緣，無有效篩內水柱，須確認現場狀況"};
 }
+function drawWell(wd,wl,pwl,st,sb,sm,drawOk){
+ const svg=$('wellSvg'), valid=Number.isFinite(wd)&&wd>0, inside=d=>valid&&Number.isFinite(d)&&d>=0&&d<=wd;
+ const y=d=>25+d/wd*365, current=ok(pwl)?pwl:wl;
+ let out='<defs><clipPath id="wellClipNew"><rect x="24" y="25" width="52" height="365" rx="19"/></clipPath><pattern id="screenPatternNew" width="8" height="7" patternUnits="userSpaceOnUse"><path d="M0 3H8" stroke="#d97706" stroke-opacity=".65" stroke-width="2"/></pattern></defs><rect x="24" y="25" width="52" height="365" rx="19" fill="#94a3b8" fill-opacity=".13" stroke="#64748b" stroke-width="4"/>';
+ if(inside(current))out+=`<rect x="24" y="${y(current)}" width="52" height="${390-y(current)}" fill="#38bdf8" fill-opacity=".3" clip-path="url(#wellClipNew)"/>`;
+ if(inside(st)&&inside(sb)&&sb>=st)out+=`<g clip-path="url(#wellClipNew)"><rect x="24" y="${y(st)}" width="52" height="${y(sb)-y(st)}" fill="#f59e0b" fill-opacity=".18" stroke="#d97706" stroke-width="2"/><rect x="24" y="${y(st)}" width="52" height="${y(sb)-y(st)}" fill="url(#screenPatternNew)"/></g>`;
+ const marks=[{d:0,name:'井口',c:'#94a3b8',p:25},...[[wl,'洗井前水位','#16a34a'],[pwl,'洗井後水位','#0284c7'],[st,'井篩上緣','#d97706'],[sm,'採樣深度',drawOk===false?'#ef4444':'#db2777'],[sb,'井篩下緣','#d97706'],[wd,'井底','#64748b']].filter(a=>inside(a[0])).map(([d,name,c])=>({d,name,c,p:y(d)}))].sort((a,b)=>a.p-b.p);
+ marks.forEach((m,i)=>m.label=Math.max(m.p,i?marks[i-1].label+43:25));
+ if(marks.at(-1).label>390){marks.at(-1).label=390;for(let i=marks.length-2;i>=0;i--)marks[i].label=Math.min(marks[i].label,marks[i+1].label-43);}
+ for(const m of marks){out+=`<path d="M76 ${m.p}H91L116 ${m.label}H130" fill="none" stroke="${m.c}" stroke-width="1.8"/><text x="140" y="${m.label-4}" font-size="12" fill="currentColor">${m.name}</text><text x="140" y="${m.label+15}" font-size="18" font-weight="800" fill="currentColor">${f3(m.d)} m</text>`;if(m.name.includes('水位')||m.name==='採樣深度')out+=`<path d="M24 ${m.p}H76" stroke="${m.c}" stroke-width="2.5"/>`;}
+ svg.innerHTML=out;
+}
 function calc(){const wd=n("wellDepth"),wl=n("waterLevel"),pwl=n("postWaterLevel"),st=n("screenTop"),sb=n("screenBottom");const validDepth=ok(wd)&&wd>0;const currentWater=ok(pwl)?pwl:wl;const wc=(validDepth&&ok(wl))?wd-wl:NaN;const sl=(ok(st)&&ok(sb))?sb-st:NaN;const sampling=getSamplingDepth(wd,wl,pwl,st,sb);const sm=sampling.depth,sampleRule=sampling.rule;
 const vol=(Number.isFinite(wc)&&wc>0)?wc*rate[dia]:NaN,drawdown=(ok(wl)&&ok(pwl))?pwl-wl:NaN,drawVol=Number.isFinite(drawdown)?Math.max(0,drawdown)*rate[dia]:NaN,maxDraw=(Number.isFinite(sl)&&sl>=0)?sl/8:NaN,drawOk=Number.isFinite(drawdown)&&Number.isFinite(maxDraw)?drawdown<=maxDraw:null;
 setVal("waterColumn",wc,"m");setVal("wellVolume",vol,"L",fVol);setVal("screenLen",sl,"m");setVal("maxDrawdown",maxDraw,"m");setVal("drawdownDepth",drawdown,"m");setVal("drawdownVolume",drawVol,"L",fVol);setVal("screenMid",sm,"m");setVal("pv1",vol,"L",fVol);setVal("pv2",vol*2,"L",fCeil);setVal("pv05a",vol*.5,"L",fCeil);setVal("pv05b",vol*.5,"L",fCeil);const purge1=Math.ceil(vol*2),purge2=Math.ceil(vol*.5),purge3=Math.ceil(vol*.5),purgeTotal=Number.isFinite(vol)?purge1+purge2+purge3:NaN;setVal("pv3",purgeTotal,"L",x=>String(x));
 let warns=[];if(Number.isFinite(wc)&&wc<0)warns.push("水位面至井口深度大於井底至井口深度，請確認資料。");if(Number.isFinite(sl)&&sl<0)warns.push("井篩下緣小於井篩上緣，請確認資料。");if(ok(pwl)&&validDepth&&pwl>wd)warns.push("洗井結束時水位面至井口深度大於井底至井口深度，請確認資料。");if(Number.isFinite(drawdown)&&drawdown<0)warns.push("洗井後水位比洗井前更淺，請確認輸入。");if(ok(pwl)&&ok(sb)&&pwl>=sb)warns.push("洗井後水位已低於井篩下緣，井篩內無有效水柱，請確認現場狀況。");$("warn").textContent=warns.join(" ");$("sampleLine").classList.toggle("over",drawOk===false);$("sampleMark").classList.toggle("over",drawOk===false);$("sampleCard").classList.toggle("alertCard",drawOk===false);
-const preRaw=rawPct(wl,wd),postRaw=rawPct(pwl,wd),spRaw=rawPct(st,wd),bpRaw=rawPct(sb,wd),mpRaw=rawPct(sm,wd);const markerItems=[{id:"preWaterMark",p:preRaw,text:Number.isFinite(wl)?"洗井前水位 "+f3(wl)+" m":"洗井前水位 —"},{id:"postWaterMark",p:postRaw,text:Number.isFinite(pwl)?"洗井後水位 "+f3(pwl)+" m":"洗井後水位 —"},{id:"screenTopMark",p:spRaw,text:Number.isFinite(st)?"井篩上緣 "+f3(st)+" m":"井篩上緣 —"},{id:"sampleMark",p:mpRaw,text:Number.isFinite(sm)?"採樣深度 "+f3(sm)+" m":"採樣深度 —"},{id:"screenBottomMark",p:bpRaw,text:Number.isFinite(sb)?"井篩下緣 "+f3(sb)+" m":"井篩下緣 —"},{id:"bottomMark",p:validDepth?96:null,text:validDepth?"井底 "+f3(wd)+" m":"井底 —"}];const positions=window.innerWidth<=430?markerItems.filter(x=>x.p!==null):spreadPositions(markerItems,7);["preWaterMark","postWaterMark","screenTopMark","sampleMark","screenBottomMark","bottomMark"].forEach(id=>setMarker(id,null,""));positions.forEach(x=>setMarker(x.id,x.p,x.text));
-const fillRaw=rawPct(currentWater,wd);if(validDepth&&Number.isFinite(fillRaw)){$("waterArea").style.display="block";$("waterArea").style.top=fillRaw+"%";$("waterArea").style.height=(96-fillRaw)+"%"}else $("waterArea").style.display="none";if(validDepth&&Number.isFinite(spRaw)&&Number.isFinite(bpRaw)){$("screenArea").style.display="block";$("screenArea").style.top=Math.min(spRaw,bpRaw)+"%";$("screenArea").style.height=Math.max(4,Math.abs(bpRaw-spRaw))+"%"}else $("screenArea").style.display="none";setLine("preWaterLine",preRaw);setLine("postWaterLine",postRaw);setLine("sampleLine",mpRaw);
+drawWell(wd,wl,pwl,st,sb,sm,drawOk);
 $("summary").innerHTML=`井管內徑：<b>${dia} 吋</b>｜計算倍率：<b>×${rate[dia]}</b><br>洗井前水位：<b>${f3(wl)} m</b>｜井底至井口深度：<b>${f3(wd)} m</b>｜洗井後水位：<b>${f3(pwl)} m</b><br>洩降深度：<b>${f3(drawdown)} m</b>｜洩降體積：<b>${fVol(drawVol)} L</b><br>井篩長度：<b>${f3(sl)} m</b>｜最大允許洩降：<b>${f3(maxDraw)} m</b><br>井水深度：<b>${f3(wc)} m</b>｜井水體積：<b>${fVol(vol)} L</b><br>${$("method").value==="micro"?"":`第一次洗井 2 倍：<b>${fCeil(vol*2)} L</b>｜第二次 0.5 倍：<b>${fCeil(vol*.5)} L</b>｜第三次 0.5 倍：<b>${fCeil(vol*.5)} L</b><br>預估汲出水總體積（三次加總）：<b>${Number.isFinite(purgeTotal)?purgeTotal:"—"} L</b>｜`}採樣器放置深度：<b>${f3(sm)} m</b><br>採樣點規則：<b>${sampleRule}</b>`}
 $("dia2").onclick=()=>{dia=2;$("dia2").classList.add("active");$("dia4").classList.remove("active");calc()};$("dia4").onclick=()=>{dia=4;$("dia4").classList.add("active");$("dia2").classList.remove("active");calc()};["wellDepth","waterLevel","postWaterLevel","screenTop","screenBottom"].forEach(id=>$(id).addEventListener("input",calc));$("clearBtn").onclick=()=>{["wellDepth","waterLevel","postWaterLevel","screenTop","screenBottom"].forEach(id=>$(id).value="");calc()};window.addEventListener("resize",()=>requestAnimationFrame(calc));calc();
 
